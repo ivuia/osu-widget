@@ -34,14 +34,14 @@ flowchart LR
   worker -- client credentials --> osu
 ```
 
-| Part              | Where             | Runs on                   | Status                     |
-| ----------------- | ----------------- | ------------------------- | -------------------------- |
-| Website           | `apps/web`        | GitHub Pages (static)     | builder done; install next |
-| API proxy         | `apps/worker`     | Cloudflare Workers        | deployed                   |
-| Widget runtime    | `packages/widget` | Scriptable on iPadOS      | working                    |
-| Config schema     | `packages/config` | all three (shared source) | built                      |
-| osu! data mapping | `packages/osu`    | worker + widget           | built                      |
-| Interim widget    | `legacy/`         | Scriptable on iPadOS      | available                  |
+| Part              | Where             | Runs on                   | Status    |
+| ----------------- | ----------------- | ------------------------- | --------- |
+| Website           | `apps/web`        | GitHub Pages (static)     | working   |
+| API proxy         | `apps/worker`     | Cloudflare Workers        | deployed  |
+| Widget runtime    | `packages/widget` | Scriptable on iPadOS      | working   |
+| Config schema     | `packages/config` | all three (shared source) | built     |
+| osu! data mapping | `packages/osu`    | worker + widget           | built     |
+| Interim widget    | `legacy/`         | Scriptable on iPadOS      | available |
 
 ### Website (`apps/web`)
 
@@ -52,7 +52,9 @@ request goes from the browser to the Worker. The build writes plain HTML to `app
 so every page is a folder with an `index.html`.
 
 - **Pages:** `/` (what the widget is, the four sizes drawn by the real layouts with a sample
-  player, how it works), `/builder/`, and a 404 page.
+  player, how it works), `/builder/`, `/install/` (the full guide: copying, a file through
+  iCloud Drive, the home screen, several widgets, changing settings, every error message the
+  widget can show, what it sends), a 404 page, and `/osu-widget.js`.
 - **Look:** the kit's dark theme with the widget's own palette. Surfaces and text use the hue of
   the widget background (`--hue: 263`); highlights use the widget's pink (`--accent-hue: 330`),
   set by redefining the kit's `h1`/`h2` tokens in `globals.css`. Nunito via `next/font`.
@@ -69,8 +71,14 @@ so every page is a folder with an `index.html`.
   space, single-line texts shrink to their minimum scale before "…") and replays drawings on
   `<canvas>`. Previews for 13", 11" and mini iPads, fit or actual size. It is an approximation:
   the browser's system font and rendering differ from iPadOS.
-- **Install:** shows the script to copy, the config code and a step-by-step Scriptable guide
-  (next).
+- **Install:** four steps in the builder: get Scriptable, **Copy script** or **Download .js**,
+  paste it into a new script (with an `scriptable:///add` button that opens Scriptable on the
+  iPad), add the widget. The config code alone is offered too, for the widget's Parameter field.
+- **Script:** every site build runs `scripts/build-widget.mjs` first (`predev`/`prebuild`), which
+  bundles `packages/widget` into `public/osu-widget.js`, pointed at the same Worker as the site
+  (`src/lib/defaults.json`, overridable with `NEXT_PUBLIC_API_BASE_URL`). The builder fetches it
+  and writes the config code into its one `const CONFIG_CODE = "";` line with `withConfigCode`
+  from `@owb/widget`, which validates the code and refuses anything that isn't that script.
 
 The builder state is the config code itself: it lives in the page URL (`/builder/#v1.…`, a link
 that restores everything) and in `localStorage`, and is restored from either on the next visit.

@@ -2,8 +2,9 @@
 //
 //   node scripts/build.mjs [--outfile path]
 //
-// Environment:
-//   WIDGET_API_BASE_URL  Worker URL baked into the script (https://…). Required for a release.
+// Environment (first one set wins):
+//   WIDGET_API_BASE_URL       Worker URL baked into the script (https://…).
+//   NEXT_PUBLIC_API_BASE_URL  The website's Worker URL, so a site build ships a matching script.
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,7 +16,7 @@ const { version } = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8
 const outArg = process.argv.indexOf("--outfile");
 const outfile =
   outArg > -1 ? resolve(process.argv[outArg + 1]) : resolve(root, "dist/osu-widget.js");
-const apiBase = process.env.WIDGET_API_BASE_URL ?? "";
+const apiBase = process.env.WIDGET_API_BASE_URL || process.env.NEXT_PUBLIC_API_BASE_URL || "";
 
 if (apiBase && !/^https:\/\/[^\s"'`\\]+$/.test(apiBase)) {
   console.error("WIDGET_API_BASE_URL must be an https URL.");

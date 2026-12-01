@@ -2,6 +2,7 @@
 
 export { barGeometry, graphPoints, monthlySeries, rankSeries } from "./charts";
 export { aspectFill } from "./components";
+export { CONFIG_LINE, ScriptError, scriptVersion, withConfigCode } from "./generate";
 export { errorLayout, unsupportedLayout } from "./layouts";
 export type * from "./platform";
 export * from "./preview";

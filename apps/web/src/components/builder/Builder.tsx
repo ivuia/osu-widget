@@ -1,6 +1,6 @@
 "use client";
 
-import { Notice, SectionHeading, SegmentedControl } from "@haruhimemoe/ui";
+import { SectionHeading, SegmentedControl } from "@haruhimemoe/ui";
 import { type GameMode, WIDGET_FAMILIES } from "@owb/config";
 import { sampleProfile } from "@owb/osu";
 import {
@@ -17,6 +17,7 @@ import { fetchProfile, LookupError, userQuery } from "@/lib/api";
 import { API_BASE_URL } from "@/lib/site";
 import { AccountSection } from "./AccountSection";
 import { AppearanceSection } from "./AppearanceSection";
+import { InstallSection } from "./InstallSection";
 import { FAMILY_LABELS } from "./labels";
 import { PreviewPanel } from "./PreviewPanel";
 import { StatsSection } from "./StatsSection";
@@ -173,10 +174,13 @@ export function Builder() {
           />
         </Section>
 
-        <Notice>
-          Your settings are saved in this page's link and in this browser. Installing the widget
-          from here is the next step being built.
-        </Notice>
+        <Section id="install" title="Install" ja="インストール">
+          <InstallSection code={code} />
+          <p className="text-c4 text-xs">
+            Your settings are saved in this page's link and in this browser. Bookmark the link to
+            come back and change them.
+          </p>
+        </Section>
       </div>
     </div>
   );

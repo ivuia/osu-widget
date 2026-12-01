@@ -6,7 +6,9 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
+    "predev": "node scripts/build-widget.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/build-widget.mjs",
     "build": "next build",
     "typecheck": "next typegen && tsc --noEmit -p tsconfig.json"
   },

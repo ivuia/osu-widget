@@ -43,7 +43,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               brand={<Brand />}
               links={[
                 { label: "Builder", href: "/builder/" },
-                { label: "Install", note: "soon" },
+                { label: "Install", href: "/install/" },
               ]}
               actions={
                 <a
@@ -63,6 +63,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                   title: "Widget",
                   items: [
                     { label: "Builder", href: "/builder/" },
+                    { label: "Install guide", href: "/install/" },
                     { label: "Source code", href: SITE.repoUrl },
                     { label: "Report a problem", href: SITE.issuesUrl },
                   ],

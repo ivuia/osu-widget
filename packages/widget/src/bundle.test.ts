@@ -11,6 +11,7 @@ import { defaultConfig, encodeConfig } from "@owb/config";
 import { normalizeUser } from "@owb/osu";
 import { apiUser } from "@owb/osu/testing";
 import { beforeAll, describe, expect, it } from "vitest";
+import { ScriptError, scriptVersion, withConfigCode } from "./generate";
 import { nodeOf, recordingPlatform, texts } from "./testing/recorder";
 
 const API = "https://api.example.test";
@@ -100,9 +101,11 @@ describe("dist/osu-widget.js", () => {
     );
   });
 
-  it("renders a widget with a config code pasted into it", async () => {
+  it("renders a widget once the website writes a config code into it", async () => {
     const code = encodeConfig(defaultConfig(31_415_926));
-    const filled = script.replace('const CONFIG_CODE = "";', `const CONFIG_CODE = "${code}";`);
+    const filled = withConfigCode(script, code);
+    expect(filled.split("\n")).toHaveLength(script.split("\n").length);
+    expect(filled).toContain(`const CONFIG_CODE = "${code}";`);
     const { node, requested, files } = await runScript(filled);
     expect(requested).toEqual([`${API}/v1/users/31415926?mode=osu`]);
     expect(texts(node)).toContain("Example Player");
@@ -119,5 +122,46 @@ describe("dist/osu-widget.js", () => {
   it("explains a missing config code", async () => {
     const { node } = await runScript(script);
     expect(texts(node).at(-1)).toMatch(/^No config code/);
+  });
+});
+
+describe("withConfigCode", () => {
+  const code = encodeConfig(defaultConfig(2));
+
+  it("only changes the config line, and can be applied again", () => {
+    const once = withConfigCode(script, code);
+    const other = encodeConfig({ ...defaultConfig(3), mode: "taiko" });
+    const twice = withConfigCode(once, other);
+    expect(twice).toBe(withConfigCode(script, other));
+    const changed = script.split("\n").filter((line, i) => line !== once.split("\n")[i]);
+    expect(changed).toEqual(['const CONFIG_CODE = "";']);
+  });
+
+  it("reads the script version", () => {
+    expect(scriptVersion(script)).toBe("4.0.0");
+    expect(scriptVersion("console.log(1)")).toBeNull();
+  });
+
+  it.each([
+    ["", "Invalid config code"],
+    ["v1.@@@", "Invalid config code"],
+    ['v1.eyJ1IjoxfQ";alert(1);"', "Invalid config code"],
+    [`v9.${"A".repeat(10)}`, "Invalid config code"],
+  ])("refuses the code %j", (bad, message) => {
+    expect(() => withConfigCode(script, bad)).toThrow(ScriptError);
+    expect(() => withConfigCode(script, bad)).toThrow(message);
+  });
+
+  it("refuses anything that isn't the widget script", () => {
+    expect(() => withConfigCode("alert(1)", code)).toThrow(/config line/);
+    const doubled = `${script}\nconst CONFIG_CODE = "";`;
+    expect(() => withConfigCode(doubled, code)).toThrow(/config line/);
+  });
+
+  it("produces parseable JavaScript", () => {
+    const AsyncFunction = Object.getPrototypeOf(async () => {}).constructor as new (
+      ...args: string[]
+    ) => unknown;
+    expect(() => new AsyncFunction(withConfigCode(script, code))).not.toThrow();
   });
 });

@@ -1,0 +1,20 @@
+{
+  "name": "@owb/worker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cloudflare Worker between the website/widget and the osu! API. Holds the osu! credentials.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@owb/config": "*",
+    "@owb/osu": "*"
+  },
+  "devDependencies": {
+    "wrangler": "4.169.1"
+  }
+}

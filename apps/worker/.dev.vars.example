@@ -1,0 +1,3 @@
+# Copy to .dev.vars (git-ignored) for `npm run dev`. Placeholders only.
+OSU_CLIENT_ID=your-client-id
+OSU_CLIENT_SECRET=your-client-secret

@@ -1,0 +1,28 @@
+// Cloudflare Worker configuration. No secrets here: set them with
+//   npx wrangler secret put OSU_CLIENT_ID
+//   npx wrangler secret put OSU_CLIENT_SECRET
+// and for local development copy .dev.vars.example to .dev.vars (git-ignored).
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "osu-widget-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "vars": {
+    // Browser origins allowed to call the API (comma-separated). The widget isn't a browser and
+    // doesn't need to be listed.
+    "ALLOWED_ORIGINS": "https://ivuia.github.io,http://localhost:3000"
+  },
+  // Per-IP limit, approximate and per Cloudflare location. Change namespace_id if another Worker
+  // in the same account already uses 1001.
+  "ratelimits": [
+    {
+      "name": "RATE_LIMITER",
+      "namespace_id": "1001",
+      "simple": { "limit": 60, "period": 60 }
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}

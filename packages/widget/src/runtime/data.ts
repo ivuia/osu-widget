@@ -24,6 +24,7 @@ const FRIENDLY: Readonly<Record<string, string>> = {
   invalid_request: "The widget sent an invalid request. Update the script.",
   rate_limited: "Too many requests. The widget will try again later.",
   upstream_error: "osu! is unavailable right now. The widget will try again later.",
+  server_error: "The widget server has a problem. The widget will try again later.",
 };
 
 function apiError(status: number, body: string): ApiError {

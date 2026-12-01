@@ -12,6 +12,8 @@ const config: NextConfig = {
   images: { unoptimized: true },
   reactStrictMode: true,
   poweredByHeader: false,
+  // Don't let `next dev` write an AGENTS.md into the app.
+  agentRules: false,
   // Workspace packages export TypeScript source.
   transpilePackages: ["@owb/config", "@owb/osu", "@owb/widget"],
 };

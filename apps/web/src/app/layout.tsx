@@ -37,6 +37,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" className={nunito.variable}>
       <body className="bg-b5 font-sans text-c2 antialiased">
         <PageShell
+          mainClassName="max-w-6xl"
           header={
             <SiteHeader
               brand={<Brand />}

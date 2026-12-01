@@ -1,5 +1,6 @@
-import { ButtonLink, EmptyState, PageHeader } from "@haruhimemoe/ui";
+import { PageHeader } from "@haruhimemoe/ui";
 import type { Metadata } from "next";
+import { Builder } from "@/components/builder/Builder";
 
 export const metadata: Metadata = { title: "Builder" };
 
@@ -8,18 +9,9 @@ export default function BuilderPage() {
     <div className="flex flex-col gap-8">
       <PageHeader
         title="Widget builder"
-        lead="Pick your account, size, colors and stats, and see the widget as you go."
+        lead="Pick your account, size, stats and colors. The preview follows every change."
       />
-      <EmptyState
-        title="Almost ready"
-        action={
-          <ButtonLink href="/" variant="secondary">
-            Back to the start
-          </ButtonLink>
-        }
-      >
-        The builder is the next part being made. The widget itself already works.
-      </EmptyState>
+      <Builder />
     </div>
   );
 }

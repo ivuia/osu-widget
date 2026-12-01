@@ -4,6 +4,7 @@ export { barGeometry, graphPoints, monthlySeries, rankSeries } from "./charts";
 export { aspectFill } from "./components";
 export { errorLayout, unsupportedLayout } from "./layouts";
 export type * from "./platform";
+export * from "./preview";
 export { type RenderInput, renderWidget } from "./render";
 export {
   getWidgetSize,

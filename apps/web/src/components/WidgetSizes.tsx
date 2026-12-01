@@ -1,6 +1,11 @@
-import { WIDGET_FAMILIES, type WidgetFamily } from "@owb/config";
-import { IPAD_SIZES } from "@owb/widget";
-import type { CSSProperties } from "react";
+"use client";
+
+import { defaultConfig, WIDGET_FAMILIES, type WidgetFamily } from "@owb/config";
+import { sampleProfile } from "@owb/osu";
+import { IPAD_SIZES, renderPreview } from "@owb/widget";
+import { useMemo, useRef } from "react";
+import { useWidth } from "@/components/preview/useWidth";
+import { WidgetPreview } from "@/components/preview/WidgetPreview";
 
 const NAMES: Record<WidgetFamily, string> = {
   small: "Small",
@@ -9,38 +14,61 @@ const NAMES: Record<WidgetFamily, string> = {
   extraLarge: "Extra large",
 };
 
-/**
- * The four widget sizes drawn to scale (11-inch iPad, in points), from the same size table the
- * widget uses. A unit of 0.6px per point, shrunk to fit narrow screens.
- */
+/** Largest drawing scale, and the starting one before the page is measured. */
+const MAX_SCALE = 0.6;
+/** 11-inch iPad sizes, in points. */
+const sizes = IPAD_SIZES.medium;
+
+/** The four widget sizes, drawn to scale by the real widget layouts with a sample player. */
 export function WidgetSizes() {
-  const sizes = IPAD_SIZES.medium;
-  const style = {
-    "--u": `min(0.6px, (100vw - 32px) / ${sizes.extraLarge.w})`,
-  } as CSSProperties;
+  const list = useRef<HTMLUListElement>(null);
+  const width = useWidth(list);
+  // The extra large widget is the widest: shrink everything until it fits.
+  const scale = width > 0 ? Math.min(MAX_SCALE, width / sizes.extraLarge.w) : MAX_SCALE;
+
+  const widgets = useMemo(() => {
+    const profile = sampleProfile();
+    const config = defaultConfig(profile.id);
+    return WIDGET_FAMILIES.map((family) => ({
+      family,
+      tree: renderPreview({
+        profile,
+        avatar: null,
+        backgroundImage: null,
+        family,
+        size: sizes[family],
+        config,
+      }),
+    }));
+  }, []);
 
   return (
     <figure className="flex flex-col gap-3">
-      <ul className="flex flex-wrap items-end gap-4" style={style}>
-        {WIDGET_FAMILIES.map((family) => {
+      <ul ref={list} className="flex flex-wrap items-end gap-x-4 gap-y-5">
+        {widgets.map(({ family, tree }) => {
           const { w, h } = sizes[family];
           return (
-            <li
-              key={family}
-              className="flex flex-col justify-between rounded-[13px] border border-widget-line bg-linear-to-br from-widget-bg1 to-widget-bg2 p-2.5 sm:p-3"
-              style={{ width: `calc(var(--u) * ${w})`, height: `calc(var(--u) * ${h})` }}
-            >
-              <span className="font-bold text-c1 text-sm">{NAMES[family]}</span>
-              <span className="whitespace-nowrap text-c4 text-xs tabular-nums">
-                {w} × {h}
+            <li key={family} className="flex flex-col gap-2">
+              <WidgetPreview
+                widget={tree}
+                width={w}
+                height={h}
+                scale={scale}
+                label={`${NAMES[family]} widget with a sample player`}
+              />
+              <span className="flex gap-2 text-xs">
+                <span className="font-bold text-c1">{NAMES[family]}</span>
+                <span className="text-c4 tabular-nums">
+                  {w} × {h}
+                </span>
               </span>
             </li>
           );
         })}
       </ul>
       <figcaption className="text-c4 text-xs">
-        To scale, in points, on an 11-inch iPad. The widget sizes itself for 13-inch and mini
-        screens too.
+        A sample player, to scale, in points on an 11-inch iPad. The widget sizes itself for 13-inch
+        and mini screens too.
       </figcaption>
     </figure>
   );

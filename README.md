@@ -34,14 +34,14 @@ flowchart LR
   worker -- client credentials --> osu
 ```
 
-| Part              | Where             | Runs on                   | Status                         |
-| ----------------- | ----------------- | ------------------------- | ------------------------------ |
-| Website           | `apps/web`        | GitHub Pages (static)     | home page; builder in progress |
-| API proxy         | `apps/worker`     | Cloudflare Workers        | deployed                       |
-| Widget runtime    | `packages/widget` | Scriptable on iPadOS      | working                        |
-| Config schema     | `packages/config` | all three (shared source) | built                          |
-| osu! data mapping | `packages/osu`    | worker + widget           | built                          |
-| Interim widget    | `legacy/`         | Scriptable on iPadOS      | available                      |
+| Part              | Where             | Runs on                   | Status                     |
+| ----------------- | ----------------- | ------------------------- | -------------------------- |
+| Website           | `apps/web`        | GitHub Pages (static)     | builder done; install next |
+| API proxy         | `apps/worker`     | Cloudflare Workers        | deployed                   |
+| Widget runtime    | `packages/widget` | Scriptable on iPadOS      | working                    |
+| Config schema     | `packages/config` | all three (shared source) | built                      |
+| osu! data mapping | `packages/osu`    | worker + widget           | built                      |
+| Interim widget    | `legacy/`         | Scriptable on iPadOS      | available                  |
 
 ### Website (`apps/web`)
 
@@ -51,19 +51,29 @@ request goes from the browser to the Worker. The build writes plain HTML to `app
 `basePath` taken from `NEXT_PUBLIC_BASE_PATH` (`/osu-widget` on GitHub Pages) and trailing slashes
 so every page is a folder with an `index.html`.
 
-- **Pages:** `/` (what the widget is, its sizes, how it works), `/builder/`, and a 404 page.
+- **Pages:** `/` (what the widget is, the four sizes drawn by the real layouts with a sample
+  player, how it works), `/builder/`, and a 404 page.
 - **Look:** the kit's dark theme with the widget's own palette. Surfaces and text use the hue of
   the widget background (`--hue: 263`); highlights use the widget's pink (`--accent-hue: 330`),
   set by redefining the kit's `h1`/`h2` tokens in `globals.css`. Nunito via `next/font`.
-- **Account:** looks up a username or user id through the Worker and keeps the numeric id.
-- **Builder:** widget size (small, medium, large, extra large), game mode, colors, background and the
-  stats shown in each slot of the layout.
-- **Live preview:** runs the widget's own layout code through a shim that turns Scriptable calls
-  (`addStack`, `addText`, `addSpacer`, `addImage`, `DrawContext`) into DOM elements and `<canvas>`.
-  The preview is an approximation of the real widget (system fonts and iPadOS rendering differ).
-- **Install:** shows the script to copy, the config code and a step-by-step Scriptable guide.
+- **Account:** a username, numeric id or osu! profile link (`@name` forces a name lookup for
+  numeric names), looked up through the Worker. The builder keeps the numeric id. Until an
+  account is picked, the preview shows a fictional sample player.
+- **Builder:** game mode, widget size, what each slot of that size's layout shows (each size keeps
+  its own choices), five palettes plus six editable colors, background (gradient, solid, profile
+  cover or an https image, with a darkening slider) and refresh interval.
+- **Live preview:** `@owb/widget` has a second Platform that builds a tree of widgets, stacks,
+  texts, images and spacers, and records each `DrawContext` as drawing operations. The site turns
+  the tree into flexbox HTML following Scriptable's rules (stacks horizontal and top-aligned by
+  default, size 0 is automatic, fixed frames center their content, flexible spacers take the free
+  space, single-line texts shrink to their minimum scale before "…") and replays drawings on
+  `<canvas>`. Previews for 13", 11" and mini iPads, fit or actual size. It is an approximation:
+  the browser's system font and rendering differ from iPadOS.
+- **Install:** shows the script to copy, the config code and a step-by-step Scriptable guide
+  (next).
 
-Builder state lives in the URL and in `localStorage`.
+The builder state is the config code itself: it lives in the page URL (`/builder/#v1.…`, a link
+that restores everything) and in `localStorage`, and is restored from either on the next visit.
 
 ### Worker (`apps/worker`)
 

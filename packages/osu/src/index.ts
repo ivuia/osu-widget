@@ -10,3 +10,4 @@ export {
   RANK_HISTORY_LENGTH,
   type WidgetProfile,
 } from "./profile";
+export { sampleProfile } from "./sample";

@@ -1,0 +1,28 @@
+{
+  "name": "@owb/web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The osu-widget website: builder, preview and install guide. Static export for GitHub Pages.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "typecheck": "next typegen && tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@haruhimemoe/ui": "0.27.1",
+    "@owb/config": "*",
+    "@owb/osu": "*",
+    "@owb/widget": "*",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "tailwindcss": "4.3.5"
+  }
+}

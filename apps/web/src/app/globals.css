@@ -1,0 +1,24 @@
+@import "tailwindcss";
+@import "@haruhimemoe/ui/theme.css";
+
+/*
+ * Identity: the site wears the widget's default palette.
+ * Surfaces and text take the violet-grey of the widget background (#211C2B, hue 263);
+ * highlights take the widget's pink accent (#ED4B9B, hue 330). The kit derives every color from
+ * one --hue, so the two highlight tokens are redefined with their own hue, keeping the kit's
+ * lightness variables and its prefers-contrast lift.
+ */
+:root {
+  --hue: 263;
+  --accent-hue: 330;
+}
+
+@theme inline {
+  --color-h1: hsl(var(--accent-hue) 100% calc(var(--h1-l, 76%) + var(--contrast-lift)));
+  --color-h2: hsl(var(--accent-hue) 50% calc(var(--h2-l, 45%) - var(--contrast-lift) / 2));
+
+  /* The widget's own colors, for drawings of it. */
+  --color-widget-bg1: #211c2b;
+  --color-widget-bg2: #15131c;
+  --color-widget-line: #393342;
+}

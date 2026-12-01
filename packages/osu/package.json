@@ -1,0 +1,19 @@
+{
+  "name": "@owb/osu",
+  "version": "0.0.0",
+  "private": true,
+  "description": "osu! API v2 response handling and the profile shape the widget draws.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@owb/config": "*"
+  }
+}

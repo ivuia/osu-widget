@@ -1,0 +1,15 @@
+{
+  "name": "@owb/config",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Widget configuration schema, defaults, validation and versioned encoding. Shared by the site, the worker and the Scriptable runtime.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  }
+}

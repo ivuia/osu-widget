@@ -1,0 +1,6 @@
+# Keep LF everywhere so the generated Scriptable script and diffs are identical on every OS.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary

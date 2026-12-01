@@ -1,0 +1,23 @@
+{
+  "name": "@owb/widget",
+  "version": "4.0.0",
+  "private": true,
+  "description": "The Scriptable widget runtime: layouts, rendering and the script entry point.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@owb/config": "*",
+    "@owb/osu": "*"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

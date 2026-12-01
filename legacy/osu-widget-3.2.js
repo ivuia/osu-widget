@@ -62,7 +62,7 @@ const EXPIRY = "osu_v32_expiry";
 const CRED_ID = "osu_widget_client_id";
 const CRED_SECRET = "osu_widget_client_secret";
 
-["osu_v3_token", "osu_v3_expiry"].forEach(k => {
+["osu_v3_token", "osu_v3_expiry"].forEach(k => { // gitleaks:allow (key names, not secrets)
   if (Keychain.contains(k)) Keychain.remove(k);
 });
 

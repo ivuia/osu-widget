@@ -1,0 +1,3 @@
+# Reviewed false positives. Format: <commit>:<file>:<rule>:<line>
+# Keychain key names ("osu_v3_token", "osu_v3_expiry") read as a generic API key.
+1af202f0c51e64d5a88eb239b420792d91bd3c49:legacy/osu-widget-3.2.js:generic-api-key:65

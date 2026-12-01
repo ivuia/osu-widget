@@ -27,6 +27,26 @@ jobs:
       - run: npm run typecheck
       - run: npm test
 
+  build:
+    name: Build site and Worker
+    runs-on: ubuntu-latest
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      NEXT_PUBLIC_BASE_PATH: /osu-widget
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      # The static site, including the widget script it publishes.
+      - run: npm run build -w @owb/web
+      - run: test -s apps/web/out/osu-widget.js && test -s apps/web/out/builder/index.html
+      # Bundles the Worker exactly as a deploy would, without an account.
+      - run: npx wrangler deploy --dry-run --outdir dist
+        working-directory: apps/worker
+
   secrets:
     name: Secret scan
     runs-on: ubuntu-latest

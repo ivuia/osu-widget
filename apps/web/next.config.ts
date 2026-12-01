@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 // GitHub Pages serves the site under /<repo>; a custom domain or local dev serves it at /.
-const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+// "/" means no prefix (an empty repository variable can't be told apart from an unset one).
+const basePath = (process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/+$/, "");
 
 const config: NextConfig = {
   // Static HTML in out/: no server, API routes or server actions on GitHub Pages.

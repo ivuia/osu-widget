@@ -9,8 +9,8 @@ export type WidgetScript =
   | { readonly status: "error" }
   | { readonly status: "ready"; readonly source: string; readonly version: string | null };
 
-/** The site's own path prefix (GitHub Pages serves it under /osu-widget). */
-export const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+/** The site's own path prefix (GitHub Pages serves it under /osu-widget; "/" means none). */
+export const BASE_PATH = (process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/+$/, "");
 
 /** The universal widget script published with the site. */
 export function useWidgetScript(): WidgetScript {

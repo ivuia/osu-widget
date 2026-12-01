@@ -1,0 +1,49 @@
+name: Pages
+
+# Builds the static site and publishes it to GitHub Pages.
+# Repository settings → Pages → Source must be "GitHub Actions".
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      # Public values, baked into the static site. A fork sets its own repository variables.
+      NEXT_PUBLIC_BASE_PATH: ${{ vars.SITE_BASE_PATH || '/osu-widget' }}
+      NEXT_PUBLIC_API_BASE_URL: ${{ vars.API_BASE_URL || 'https://osu-widget-api.ivuia.workers.dev' }}
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm run build -w @owb/web
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: apps/web/out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -23,7 +23,7 @@
   },
   "overrides": [
     {
-      "includes": ["packages/*/src/**", "!**/*.test.ts", "!**/testing/**"],
+      "includes": ["packages/*/src/**", "apps/worker/src/**", "!**/*.test.ts", "!**/testing/**"],
       "linter": {
         "rules": {
           "correctness": {
@@ -36,6 +36,11 @@
   "javascript": {
     "formatter": {
       "quoteStyle": "double"
+    }
+  },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
     }
   },
   "assist": {

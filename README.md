@@ -34,21 +34,27 @@ flowchart LR
   worker -- client credentials --> osu
 ```
 
-| Part              | Where             | Runs on                   | Status                  |
-| ----------------- | ----------------- | ------------------------- | ----------------------- |
-| Website           | `apps/web`        | GitHub Pages (static)     | planned                 |
-| API proxy         | `apps/worker`     | Cloudflare Workers        | planned                 |
-| Widget runtime    | `packages/widget` | Scriptable on iPadOS      | built, needs the Worker |
-| Config schema     | `packages/config` | all three (shared source) | built                   |
-| osu! data mapping | `packages/osu`    | worker + widget           | built                   |
-| Interim widget    | `legacy/`         | Scriptable on iPadOS      | available               |
+| Part              | Where             | Runs on                   | Status                         |
+| ----------------- | ----------------- | ------------------------- | ------------------------------ |
+| Website           | `apps/web`        | GitHub Pages (static)     | home page; builder in progress |
+| API proxy         | `apps/worker`     | Cloudflare Workers        | deployed                       |
+| Widget runtime    | `packages/widget` | Scriptable on iPadOS      | working                        |
+| Config schema     | `packages/config` | all three (shared source) | built                          |
+| osu! data mapping | `packages/osu`    | worker + widget           | built                          |
+| Interim widget    | `legacy/`         | Scriptable on iPadOS      | available                      |
 
 ### Website (`apps/web`)
 
-A Next.js 16 static export built with React 19, Tailwind CSS 4 and
+A Next.js 16 static export (`output: "export"`) built with React 19, Tailwind CSS 4 and
 [`@haruhimemoe/ui`](https://www.npmjs.com/package/@haruhimemoe/ui). It has no server code: every
-request goes from the browser to the Worker.
+request goes from the browser to the Worker. The build writes plain HTML to `apps/web/out`, with
+`basePath` taken from `NEXT_PUBLIC_BASE_PATH` (`/osu-widget` on GitHub Pages) and trailing slashes
+so every page is a folder with an `index.html`.
 
+- **Pages:** `/` (what the widget is, its sizes, how it works), `/builder/`, and a 404 page.
+- **Look:** the kit's dark theme with the widget's own palette. Surfaces and text use the hue of
+  the widget background (`--hue: 263`); highlights use the widget's pink (`--accent-hue: 330`),
+  set by redefining the kit's `h1`/`h2` tokens in `globals.css`. Nunito via `next/font`.
 - **Account:** looks up a username or user id through the Worker and keeps the numeric id.
 - **Builder:** widget size (small, medium, large, extra large), game mode, colors, background and the
   stats shown in each slot of the layout.
@@ -64,16 +70,37 @@ Builder state lives in the URL and in `localStorage`.
 A Cloudflare Worker between the clients and the osu! API. It holds the only copy of the osu!
 credentials (as Worker secrets) and has no database.
 
-- `GET /v1/users/{id | @username}?mode=osu|taiko|fruits|mania` returns a trimmed, normalized
-  profile: only the fields the widget draws, with histories cut to the lengths the layouts use.
-- **Token:** client credentials grant with the `public` scope, cached until shortly before
-  `expires_in` and renewed after a `401`.
-- **Cache:** each `id + mode` response is cached for 10 minutes. If osu! fails, the stale copy is
-  served.
-- **Limits:** input is validated (id, username format, mode), requests are rate limited per IP, and
-  CORS only allows the website's origin.
-- **Errors:** JSON `{ "error": { "code", "message" } }` with `invalid_request` (400),
-  `user_not_found` (404), `rate_limited` (429) and `upstream_error` (502/503).
+| Endpoint                                                         | Returns                                                 |
+| ---------------------------------------------------------------- | ------------------------------------------------------- |
+| `GET /v1/users/{id \| @username}?mode=osu\|taiko\|fruits\|mania` | The profile the widget draws (`mode` defaults to `osu`) |
+| `GET /v1/health`                                                 | `{ "ok": true, "api": "1" }`                            |
+
+- **Profile:** the osu! API v2 user normalized to what the widget draws, with histories cut to the
+  last 90 days and 12 months. Usernames go to osu! as `@name`; ids are 1 to 2147483647.
+- **Token:** client credentials grant with the `public` scope. It lives only in the Worker's memory,
+  is renewed 5 minutes before it expires and once right after a `401`, and concurrent requests share
+  one token request. It is never stored, logged or returned.
+- **Cache:** profiles are kept in memory and in the Cloudflare Cache API (per data center) for
+  24 hours and count as fresh for 10 minutes. Concurrent requests for the same user share one osu!
+  call. A username lookup also fills the id entry. "User not found" is remembered for 5 minutes.
+  The `X-Cache` response header says `HIT`, `MISS` or `STALE`.
+- **When osu! fails** (5xx, 429, timeout after 8 s, invalid response), the last copy is served as
+  `STALE`; with no copy the Worker answers `upstream_error`.
+- **Limits:** paths, ids, usernames and modes are validated before anything else; `/v1/users` is
+  rate limited to about 60 requests per minute per IP (Cloudflare's rate limiting binding,
+  approximate and per location). CORS headers are only sent to origins in `ALLOWED_ORIGINS`.
+- **Errors:** JSON `{ "error": { "code", "message" } }`, with `Cache-Control: no-store` and
+  `Retry-After` where it applies:
+
+| Code                 | Status  | When                                                    |
+| -------------------- | ------- | ------------------------------------------------------- |
+| `invalid_request`    | 400     | Bad user id, username or mode                           |
+| `not_found`          | 404     | Unknown endpoint                                        |
+| `method_not_allowed` | 405     | Anything but `GET`, `HEAD` or `OPTIONS`                 |
+| `user_not_found`     | 404     | No such user in that mode, or the account is restricted |
+| `rate_limited`       | 429     | Too many requests from one IP                           |
+| `upstream_error`     | 502/503 | osu! is down, slow or rate limiting                     |
+| `server_error`       | 500     | Missing or rejected osu! credentials                    |
 
 ### Widget runtime (`packages/widget`)
 
@@ -126,7 +153,7 @@ esbuild, Vitest) compiles them, so they have no build step of their own.
 ```
 apps/
   web/          website (planned)
-  worker/       Cloudflare Worker (planned)
+  worker/       Cloudflare Worker
 packages/
   config/       configuration schema and codec
   osu/          osu! profile shape and normalizer
@@ -162,6 +189,46 @@ stand-in for Scriptable and require identical drawing calls for every size and s
 
 Secrets never go in the repository. See [`.env.example`](.env.example) for the variables and where each one belongs.
 CI runs a gitleaks scan over the full history.
+
+### Running the Worker locally
+
+```sh
+cp apps/worker/.dev.vars.example apps/worker/.dev.vars   # then fill in your osu! client id/secret
+npm run dev -w @owb/worker                                # http://localhost:8787/v1/health
+```
+
+### Deploying the Worker
+
+Needs a Cloudflare account (the free plan is enough) and an osu! OAuth application
+(osu.ppy.sh → Settings → OAuth → New OAuth Application; the callback URL can stay empty).
+
+```sh
+cd apps/worker
+npx wrangler login                        # opens the browser once
+npx wrangler secret put OSU_CLIENT_ID     # paste when asked; never in a file or a command line
+npx wrangler secret put OSU_CLIENT_SECRET
+npx wrangler deploy                       # prints https://osu-widget-api.<subdomain>.workers.dev
+```
+
+Check it: `/v1/health` answers `{"ok":true,...}`, and requesting the same `/v1/users/{id}` twice
+shows `X-Cache: MISS` then `X-Cache: HIT`. `ALLOWED_ORIGINS` in
+[`apps/worker/wrangler.jsonc`](apps/worker/wrangler.jsonc) must list the website's origin.
+The rate limiter uses `namespace_id` `1001`; change it if another Worker in the account already does.
+
+### Running the website locally
+
+```sh
+npm run dev -w @owb/web     # http://localhost:3000
+```
+
+It calls the deployed Worker unless `NEXT_PUBLIC_API_BASE_URL` points elsewhere.
+
+### Deploying the website
+
+[`.github/workflows/pages.yml`](.github/workflows/pages.yml) builds `apps/web` on every push to
+`main` and publishes `apps/web/out` to GitHub Pages. In the repository settings, **Pages → Source**
+must be **GitHub Actions**. The base path and the Worker URL default to this repository's values;
+a fork sets the repository variables `SITE_BASE_PATH` and `API_BASE_URL` instead.
 
 ## License
 
